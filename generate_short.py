@@ -34,6 +34,7 @@ SOURCE_BRANCH = os.getenv("SKOR60_SOURCE_BRANCH", "main").strip()
 PUBLIC_WEB_URL = os.getenv(
     "PUBLIC_WEB_URL", "https://skor60-analytics-app-rf4y3fonqfabdffpnld7cj.streamlit.app"
 ).strip()
+REPORT_MODE = os.getenv("REPORT_MODE", "daily").strip().lower()  # "daily" atau "weekly"
 DEFAULT_STAKE = int(os.getenv("DEFAULT_STAKE_IDR", "50000"))
 REF_ODDS = float(os.getenv("REFERENCE_ODDS", "1.80"))
 
@@ -265,6 +266,7 @@ def render_slides(
     overall_stats: Dict[str, Any],
     minor_stats: Dict[str, Any],
     major_stats: Dict[str, Any],
+    is_weekly: bool = False,
 ) -> Tuple[Path, Path, Path]:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     f_eyebrow = _load_font(34, bold=True)
@@ -282,12 +284,15 @@ def render_slides(
     _draw_soccer_ball(d1, 870, 272, 24, ball_fill="#F8FAFC", patch_fill="#0F172A", outline_color="#34D399", line_width=2)
     _draw_centered_text(d1, "TRADING BOLA MENIT 60", 252, f_eyebrow, "#34D399")
 
-    _draw_centered_text(d1, "SKOR 0-0 MENIT 60'?", 410, f_title, "#F8FAFC")
-    _draw_centered_text(d1, "INI REKAP DATANYA", 505, f_title, "#34D399")
+    headline_1 = "REKAP MINGGUAN" if is_weekly else "SKOR 0-0 MENIT 60'?"
+    headline_2 = "7 HARI TERAKHIR" if is_weekly else "INI REKAP DATANYA"
+    wr_label = "WIN RATE MINGGUAN (OVER 0.5)" if is_weekly else "WIN RATE HARIAN (OVER 0.5)"
+    _draw_centered_text(d1, headline_1, 410, f_title, "#F8FAFC")
+    _draw_centered_text(d1, headline_2, 505, f_title, "#34D399")
     _draw_centered_text(d1, period_label, 625, f_med, "#94A3B8")
 
     _draw_rounded_card(d1, (90, 750, 990, 1410), fill="#0F172A", outline="#334155", width=4)
-    _draw_centered_text(d1, "WIN RATE HARIAN (OVER 0.5)", 815, f_eyebrow, "#94A3B8")
+    _draw_centered_text(d1, wr_label, 815, f_eyebrow, "#94A3B8")
     wr_color = "#34D399" if daily_stats["win_rate"] >= 55.6 else "#FBBF24"
     _draw_centered_text(d1, f"{daily_stats['win_rate']:.1f}%", 890, f_big, wr_color)
     _draw_progress_bar(d1, 160, 1055, 920, 1078, daily_stats["win_rate"], wr_color)
@@ -315,7 +320,8 @@ def render_slides(
         net_color,
     )
 
-    _draw_centered_text(d1, "Cut-Off Harian 12:00 WIB  •  #TradingBolaMenit60", 1675, f_small, "#64748B")
+    footer_note = "Cut-Off Mingguan Senin 12:00 WIB  •  #TradingBolaMenit60" if is_weekly else "Cut-Off Harian 12:00 WIB  •  #TradingBolaMenit60"
+    _draw_centered_text(d1, footer_note, 1675, f_small, "#64748B")
     s1 = OUTPUT_DIR / "slide_1.png"
     img1.save(s1)
 
@@ -509,30 +515,47 @@ def build_video_ffmpeg(s1: Path, s2: Path, s3: Path, out_mp4: Path) -> None:
 
 def main() -> None:
     now_wib = datetime.now(WIB_TZ)
-    closed_day = (now_wib.date() - timedelta(days=1)).isoformat()
-
+    is_weekly = REPORT_MODE == "weekly"
     matches = _fetch_matches()
-    daily_matches = [m for m in matches if str(m.get("trading_day") or "") == closed_day]
-    active_daily = daily_matches if daily_matches else matches[:20]
 
-    daily_stats = _summarize(active_daily)
+    if is_weekly:
+        end_date = now_wib.date() - timedelta(days=1)
+        start_date = end_date - timedelta(days=6)
+        valid_days = {(start_date + timedelta(days=i)).isoformat() for i in range(7)}
+        period_matches = [m for m in matches if str(m.get("trading_day") or "") in valid_days]
+        active_period = period_matches if period_matches else matches[:50]
+        period_label = f"{start_date.isoformat()} s/d {end_date.isoformat()}"
+        report_tag = f"Mingguan {start_date.isoformat()} s/d {end_date.isoformat()}"
+        title_str = f"Trading Bola Menit 60 | Rekap Mingguan {end_date.isoformat()} (WR {{wr:.1f}}%) #TradingBolaMenit60"
+        summary_heading = "Ringkasan Mingguan (7 Hari, Cut-Off Senin 12:00 WIB):"
+    else:
+        closed_day = (now_wib.date() - timedelta(days=1)).isoformat()
+        period_matches = [m for m in matches if str(m.get("trading_day") or "") == closed_day]
+        active_period = period_matches if period_matches else matches[:20]
+        period_label = f"Trading Day {closed_day}"
+        report_tag = closed_day
+        title_str = f"Trading Bola Menit 60 | Rekap {closed_day} (WR {{wr:.1f}}%) #TradingBolaMenit60"
+        summary_heading = "Ringkasan Harian (Cut-Off 12:00 WIB):"
+
+    period_stats = _summarize(active_period)
     overall_stats = _summarize(matches)
     minor_stats = _summarize([m for m in matches if _normalize_tier(m) == "MINOR"])
     major_stats = _summarize([m for m in matches if _normalize_tier(m) == "MAJOR"])
 
-    period_label = f"Trading Day {closed_day}"
-    s1, s2, s3 = render_slides(period_label, daily_stats, overall_stats, minor_stats, major_stats)
+    s1, s2, s3 = render_slides(
+        period_label, period_stats, overall_stats, minor_stats, major_stats, is_weekly=is_weekly
+    )
 
     out_mp4 = OUTPUT_DIR / "daily_short.mp4"
     build_video_ffmpeg(s1, s2, s3, out_mp4)
 
     meta = {
-        "title": f"Trading Bola Menit 60 | Rekap {closed_day} (WR {daily_stats['win_rate']:.1f}%) #TradingBolaMenit60",
+        "title": title_str.format(wr=period_stats["win_rate"]),
         "description": (
-            f"Trading Bola Menit 60 — Rekap otomatis pertandingan skor 0-0 pada menit 60'-66' ({period_label}, Cut-Off 12:00 WIB).\n\n"
-            f"Ringkasan Harian:\n"
-            f"- Rekor: {daily_stats['wins']}W - {daily_stats['losses']}L (Win Rate {daily_stats['win_rate']:.1f}%)\n"
-            f"- Net & ROI: {_fmt_idr(daily_stats['net_profit'])} ({daily_stats['roi']:.1f}%)\n\n"
+            f"Trading Bola Menit 60 — Rekap otomatis pertandingan skor 0-0 pada menit 60'-66' ({period_label}).\n\n"
+            f"{summary_heading}\n"
+            f"- Rekor: {period_stats['wins']}W - {period_stats['losses']}L (Win Rate {period_stats['win_rate']:.1f}%)\n"
+            f"- Net & ROI: {_fmt_idr(period_stats['net_profit'])} ({period_stats['roi']:.1f}%)\n\n"
             f"Performa Kumulatif:\n"
             f"- MINOR (Gratis): {minor_stats['win_rate']:.2f}% WR ({minor_stats['settled']} settled)\n"
             f"- MAJOR (Berlangganan): {major_stats['win_rate']:.2f}% WR ({major_stats['settled']} settled)\n\n"
@@ -541,10 +564,10 @@ def main() -> None:
             f"#TradingBolaMenit60"
         ),
         "tags": ["TradingBolaMenit60", "Trading Bola Menit 60"],
-        "trading_day": closed_day,
+        "trading_day": report_tag,
     }
     (OUTPUT_DIR / "video_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"OK: Generated {out_mp4} and output/daily_summary.jpg")
+    print(f"OK: Generated {out_mp4} ({REPORT_MODE}) and output/daily_summary.jpg")
 
 
 if __name__ == "__main__":
