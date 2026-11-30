@@ -11,9 +11,9 @@ Output:
 import json
 import os
 import subprocess
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -27,7 +27,7 @@ OUTPUT_DIR = Path("output")
 SOURCE_REPO = os.getenv("SKOR60_SOURCE_REPO", "muslih156-dot/skor60").strip()
 SOURCE_BRANCH = os.getenv("SKOR60_SOURCE_BRANCH", "main").strip()
 PUBLIC_WEB_URL = os.getenv(
-    "PUBLIC_WEB_URL", "https://skor60-analytics-app.streamlit.app"
+    "PUBLIC_WEB_URL", "https://skor60-analytics-app-rf4y3fonqfabdffpnld7cj.streamlit.app"
 ).strip()
 DEFAULT_STAKE = int(os.getenv("DEFAULT_STAKE_IDR", "50000"))
 REF_ODDS = float(os.getenv("REFERENCE_ODDS", "1.80"))
@@ -78,7 +78,6 @@ def _fetch_matches() -> List[Dict[str, Any]]:
         except (URLError, TimeoutError, ValueError, OSError):
             continue
 
-    # Fallback lokal jika offline / testing
     for local_p in [Path("data/public_matches.json"), Path("data/public_matches.sample.json")]:
         if local_p.exists():
             payload = json.loads(local_p.read_text(encoding="utf-8"))
@@ -158,7 +157,6 @@ def _draw_rounded_card(
 def _make_base_canvas() -> Tuple[Image.Image, ImageDraw.ImageDraw]:
     img = Image.new("RGB", (WIDTH, HEIGHT), "#0B1120")
     draw = ImageDraw.Draw(img)
-    # Garis aksen tipis di bagian atas
     draw.rectangle([(0, 0), (WIDTH, 14)], fill="#10B981")
     return img, draw
 
@@ -220,7 +218,6 @@ def render_slides(
         "#94A3B8",
     )
 
-    # Kartu MINOR (Free)
     _draw_rounded_card(d2, (80, 430, 1000, 940), fill="#111827", outline="#3B82F6", width=4)
     d2.text((130, 475), "MINOR  •  FREE ACCESS", font=f_eyebrow, fill="#93C5FD")
     d2.text((130, 545), f"{minor_stats['win_rate']:.2f}% WR", font=f_title, fill="#F8FAFC")
@@ -238,7 +235,6 @@ def render_slides(
     )
     d2.text((130, 825), "Terbuka gratis untuk verifikasi data publik", font=f_small, fill="#94A3B8")
 
-    # Kartu MAJOR (Member)
     _draw_rounded_card(d2, (80, 1000, 1000, 1520), fill="#131E33", outline="#10B981", width=4)
     d2.text((130, 1045), "MAJOR  •  MEMBER ACCESS", font=f_eyebrow, fill="#34D399")
     d2.text((130, 1115), f"{major_stats['win_rate']:.2f}% WR", font=f_title, fill="#F8FAFC")
@@ -259,7 +255,6 @@ def render_slides(
     _draw_centered_text(d2, f"Update: {period_label}", 1660, f_small, "#64748B")
     s2 = OUTPUT_DIR / "slide_2.png"
     img2.save(s2)
-    # Simpan juga sebagai JPG untuk IG / Telegram
     img2.save(OUTPUT_DIR / "daily_summary.jpg", "JPEG", quality=92)
 
     # --- SLIDE 3: CTA & DISCLAIMER (9-13s) ---
@@ -284,26 +279,34 @@ def render_slides(
 
 
 def build_video_ffmpeg(s1: Path, s2: Path, s3: Path, out_mp4: Path) -> None:
-    """Menggabungkan 3 slide PNG menjadi video 13 detik (3s + 6s + 4s) dengan audio hening."""
+    """Menggabungkan 3 slide PNG menjadi video 13 detik (3s + 6s + 4s) dengan cepat dan anti-hang."""
+    list_file = OUTPUT_DIR / "slides.txt"
+    list_file.write_text(
+        f"file '{s1.name}'\n"
+        "duration 3\n"
+        f"file '{s2.name}'\n"
+        "duration 6\n"
+        f"file '{s3.name}'\n"
+        "duration 4\n"
+        f"file '{s3.name}'\n",
+        encoding="utf-8",
+    )
     cmd = [
         "ffmpeg",
         "-y",
-        "-loop", "1", "-t", "3", "-i", str(s1),
-        "-loop", "1", "-t", "6", "-i", str(s2),
-        "-loop", "1", "-t", "4", "-i", str(s3),
-        "-f", "lavfi", "-t", "13", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-        "-filter_complex",
-        "[0:v]fps=30,format=yuv420p[v0];"
-        "[1:v]fps=30,format=yuv420p[v1];"
-        "[2:v]fps=30,format=yuv420p[v2];"
-        "[v0][v1][v2]concat=n=3:v=1:a=0[v]",
-        "-map", "[v]",
-        "-map", "3:a",
+        "-f", "concat",
+        "-safe", "0",
+        "-i", str(list_file),
+        "-f", "lavfi",
+        "-t", "13",
+        "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+        "-vf", "fps=30,format=yuv420p",
         "-c:v", "libx264",
-        "-preset", "fast",
+        "-preset", "ultrafast",
+        "-tune", "stillimage",
         "-crf", "23",
         "-c:a", "aac",
-        "-shortest",
+        "-t", "13",
         "-movflags", "+faststart",
         str(out_mp4),
     ]
@@ -316,7 +319,6 @@ def main() -> None:
 
     matches = _fetch_matches()
     daily_matches = [m for m in matches if str(m.get("trading_day") or "") == closed_day]
-    # Jika hari kemarin kosong (misal saat testing awal), gunakan semua data untuk preview harian
     active_daily = daily_matches if daily_matches else matches[:20]
 
     daily_stats = _summarize(active_daily)
