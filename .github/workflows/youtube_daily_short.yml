@@ -30,7 +30,7 @@ jobs:
         env:
           SKOR60_SOURCE_REPO: "muslih156-dot/skor60"
           SKOR60_SOURCE_BRANCH: "main"
-          PUBLIC_WEB_URL: "https://skor60-analytics-app.streamlit.app"
+          PUBLIC_WEB_URL: "https://skor60-analytics-app-rf4y3fonqfabdffpnld7cj.streamlit.app"
         run: |
           python generate_short.py
 
