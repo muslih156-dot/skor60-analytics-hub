@@ -261,6 +261,29 @@ def _get_contact_handle() -> str:
         return f"https://t.me/{env_handle}"
     return "https://t.me/"
 
+
+
+def _get_major_plans_text() -> str:
+    try:
+        if "MAJOR_PLANS_TEXT" in st.secrets and str(st.secrets["MAJOR_PLANS_TEXT"]).strip():
+            return str(st.secrets["MAJOR_PLANS_TEXT"]).strip()
+    except Exception:
+        pass
+    import os
+    env_plans = (os.getenv("MAJOR_PLANS_TEXT") or "").strip()
+    return env_plans or "7 Hari • 30 Hari (hubungi admin untuk rincian paket)"
+
+
+def _get_major_payment_text() -> str:
+    try:
+        if "MAJOR_PAYMENT_INFO" in st.secrets and str(st.secrets["MAJOR_PAYMENT_INFO"]).strip():
+            return str(st.secrets["MAJOR_PAYMENT_INFO"]).strip()
+    except Exception:
+        pass
+    import os
+    env_pay = (os.getenv("MAJOR_PAYMENT_INFO") or "").strip()
+    return env_pay or "Transfer Bank / E-Wallet • Kirim bukti konfirmasi ke admin"
+
 def fmt_idr(amount: int) -> str:
     sign = "-" if amount < 0 else ""
     return f"{sign}Rp{abs(int(amount)):,}".replace(",", ".")
@@ -375,6 +398,9 @@ def main() -> None:
             """,
             unsafe_allow_html=True,
         )
+    plans_text = _get_major_plans_text()
+    payment_text = _get_major_payment_text()
+
     with t_right:
         st.markdown(
             f"""
@@ -388,10 +414,10 @@ def main() -> None:
                 <ul class="tier-list">
                     <li><b>Performa Historis (MAJOR):</b> {major_stats['win_rate']:.2f}% WR ({major_stats['wins']}W–{major_stats['losses']}L) • ROI {major_stats['roi']:.2f}%</li>
                     <li><b>Sampel Settled &amp; Pending:</b> {major_stats['settled']} settled • {major_stats['pending']} pending</li>
-                    <li><b>Fitur Anggota:</b> Ringkasan segmen MAJOR, rincian tempo &amp; menit entry, serta pembaruan berkala</li>
-                    <li><b>Alur Langganan:</b> Hubungi admin via kontak resmi, konfirmasi periode akses, lalu aktivasi tier MAJOR</li>
+                    <li><b>Paket Durasi:</b> {plans_text}</li>
+                    <li><b>Pembayaran &amp; Konfirmasi:</b> {payment_text}</li>
                 </ul>
-                <a class="tier-cta-btn tier-cta-pro" href="{contact_url}" target="_blank" rel="noopener noreferrer">Ajukan Akses Berlangganan MAJOR →</a>
+                <a class="tier-cta-btn tier-cta-pro" href="{contact_url}" target="_blank" rel="noopener noreferrer">Ajukan &amp; Konfirmasi Akses MAJOR →</a>
                 <div class="tier-subnote">Evaluasi berbasis data historis &amp; ukuran sampel; bukan jaminan hasil mutlak.</div>
             </div>
             """,
