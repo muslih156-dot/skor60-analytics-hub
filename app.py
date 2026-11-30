@@ -284,6 +284,17 @@ def _get_major_payment_text() -> str:
     env_pay = (os.getenv("MAJOR_PAYMENT_INFO") or "").strip()
     return env_pay or "Transfer Bank / E-Wallet • Kirim bukti konfirmasi ke admin"
 
+
+
+def _get_major_access_code() -> str:
+    try:
+        if "MAJOR_ACCESS_CODE" in st.secrets and str(st.secrets["MAJOR_ACCESS_CODE"]).strip():
+            return str(st.secrets["MAJOR_ACCESS_CODE"]).strip()
+    except Exception:
+        pass
+    import os
+    return (os.getenv("MAJOR_ACCESS_CODE") or "").strip()
+
 def fmt_idr(amount: int) -> str:
     sign = "-" if amount < 0 else ""
     return f"{sign}Rp{abs(int(amount)):,}".replace(",", ".")
@@ -460,6 +471,9 @@ def main() -> None:
         )
         st.plotly_chart(fig, use_container_width=True)
 
+    valid_major_code = _get_major_access_code()
+    major_unlocked = False
+
     f1, f2, f3 = st.columns([1.2, 1.2, 1.6])
     with f1:
         tier_choice = st.selectbox("Kategori", ["MINOR (Free)", "MAJOR (Berlangganan)", "Semua"])
@@ -467,6 +481,25 @@ def main() -> None:
         result_choice = st.selectbox("Status Hasil", ["Semua", "WIN", "LOSE", "PENDING", "VOID"])
     with f3:
         search_q = st.text_input("Cari Tim / Liga", placeholder="Ketik nama tim atau liga...").strip().lower()
+
+    if tier_choice in ("MAJOR (Berlangganan)", "Semua"):
+        with st.expander("🔐 Akses Member MAJOR (Masukkan Kode Akses)", expanded=(tier_choice == "MAJOR (Berlangganan)")):
+            entered_code = st.text_input(
+                "Kode Akses Member MAJOR",
+                type="password",
+                placeholder="Masukkan kode akses dari admin...",
+                key="major_code_input",
+            ).strip()
+            if valid_major_code and entered_code == valid_major_code:
+                major_unlocked = True
+                st.success("✅ Akses Member MAJOR aktif. Seluruh data liga utama terbuka.")
+            elif entered_code:
+                st.error("❌ Kode akses tidak valid. Hubungi admin untuk aktivasi langganan MAJOR.")
+            else:
+                st.info(
+                    f"🔒 Detail pertandingan kategori **MAJOR** terkunci untuk publik. "
+                    f"Silakan berlangganan dan hubungi admin untuk mendapatkan kode akses: [Hubungi Admin]({contact_url})"
+                )
 
     rows_out: List[Dict[str, Any]] = []
     for m in matches:
@@ -480,19 +513,23 @@ def main() -> None:
         if result_choice != "Semua" and res_val != result_choice:
             continue
 
-        match_str = f"{m.get('home_team', '')} vs {m.get('away_team', '')} {m.get('league', '')}".lower()
-        if search_q and search_q not in match_str:
-            continue
+        is_locked_major = (tier_val == "MAJOR" and not major_unlocked)
 
-        is_locked_major = (tier_val == "MAJOR" and tier_choice == "Semua")
+        if search_q:
+            if is_locked_major:
+                continue
+            match_str = f"{m.get('home_team', '')} vs {m.get('away_team', '')} {m.get('league', '')}".lower()
+            if search_q not in match_str:
+                continue
+
         rows_out.append(
             {
                 "Trading Day": m.get("trading_day", "-"),
                 "Jam (WIB)": m.get("entry_time_wib", "-"),
                 "Min": f"{m.get('minute_entry', '-')}'",
                 "Kategori": tier_val,
-                "Match": "Terkunci (Member MAJOR)" if is_locked_major else f"{m.get('home_team', '')} vs {m.get('away_team', '')}",
-                "Liga": "MAJOR Tier" if is_locked_major else m.get("league", "-"),
+                "Match": "🔒 Terkunci (Khusus Member MAJOR)" if is_locked_major else f"{m.get('home_team', '')} vs {m.get('away_team', '')}",
+                "Liga": "🔒 MAJOR Tier" if is_locked_major else m.get("league", "-"),
                 "Tempo": "-" if is_locked_major else m.get("tempo", "-"),
                 "Entry": m.get("score_entry", "0-0"),
                 "Final": m.get("final_score", "-"),
