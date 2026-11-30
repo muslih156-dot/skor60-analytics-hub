@@ -201,11 +201,65 @@ st.markdown(
         line-height: 1.6;
         margin-top: 24px;
     }
+
+    .tier-cta-btn {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 9px 16px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: opacity 0.15s ease;
+    }
+
+    .tier-cta-btn:hover {
+        opacity: 0.9;
+    }
+
+    .tier-cta-free {
+        background: rgba(59, 130, 246, 0.16);
+        color: #93C5FD !important;
+        border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .tier-cta-pro {
+        background: #10B981;
+        color: #062016 !important;
+        border: 1px solid #34D399;
+    }
+
+    .tier-subnote {
+        margin-top: 10px;
+        font-size: 11.5px;
+        color: #94A3B8;
+        line-height: 1.45;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+
+
+
+def _get_contact_handle() -> str:
+    try:
+        if "MAJOR_CONTACT_URL" in st.secrets and str(st.secrets["MAJOR_CONTACT_URL"]).strip():
+            return str(st.secrets["MAJOR_CONTACT_URL"]).strip()
+        if "MAJOR_CONTACT_HANDLE" in st.secrets and str(st.secrets["MAJOR_CONTACT_HANDLE"]).strip():
+            raw = str(st.secrets["MAJOR_CONTACT_HANDLE"]).strip().lstrip("@")
+            return f"https://t.me/{raw}"
+    except Exception:
+        pass
+    import os
+    env_url = (os.getenv("MAJOR_CONTACT_URL") or "").strip()
+    if env_url:
+        return env_url
+    env_handle = (os.getenv("MAJOR_CONTACT_HANDLE") or "").strip().lstrip("@")
+    if env_handle:
+        return f"https://t.me/{env_handle}"
+    return "https://t.me/"
 
 def fmt_idr(amount: int) -> str:
     sign = "-" if amount < 0 else ""
@@ -296,6 +350,8 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
+    contact_url = _get_contact_handle()
+
     st.write("")
     t_left, t_right = st.columns(2)
     with t_left:
@@ -305,14 +361,16 @@ def main() -> None:
                 <span class="tier-badge-free">MINOR • FREE ACCESS</span>
                 <h2 class="tier-title">Akses Terbuka — Kategori MINOR</h2>
                 <p class="tier-desc">
-                    Dirancang agar pengunjung dapat memverifikasi konsistensi pencatatan waktu WIB,
-                    status hasil, dan alur evaluasi sistem secara gratis.
+                    Etalase data terbuka agar pengunjung dapat memverifikasi ketepatan jam WIB,
+                    menit entry (60'–66'), status settlement, dan alur evaluasi secara gratis.
                 </p>
                 <ul class="tier-list">
-                    <li><b>Win Rate & ROI (MINOR):</b> {minor_stats['win_rate']:.2f}% ({minor_stats['wins']}W–{minor_stats['losses']}L) • ROI {minor_stats['roi']:.2f}%</li>
-                    <li><b>Sampel Settled:</b> {minor_stats['settled']} pertandingan</li>
-                    <li><b>Akses Tabel:</b> Data pertandingan kategori MINOR terbuka tanpa biaya</li>
+                    <li><b>Performa Historis (MINOR):</b> {minor_stats['win_rate']:.2f}% WR ({minor_stats['wins']}W–{minor_stats['losses']}L) • ROI {minor_stats['roi']:.2f}%</li>
+                    <li><b>Sampel Settled &amp; Pending:</b> {minor_stats['settled']} settled • {minor_stats['pending']} pending</li>
+                    <li><b>Fitur Terbuka:</b> Tabel pertandingan MINOR, waktu WIB, skor entry &amp; akhir, serta filter status</li>
                 </ul>
+                <a class="tier-cta-btn tier-cta-free" href="#ringkasan-kurva-performa-filter-data">Lihat Data MINOR Gratis ↓</a>
+                <div class="tier-subnote">Tanpa pendaftaran atau biaya awal untuk meninjau rekam jejak sistem.</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -324,14 +382,17 @@ def main() -> None:
                 <span class="tier-badge-pro">MAJOR • BERLANGGANAN</span>
                 <h2 class="tier-title">Akses Anggota — Kategori MAJOR</h2>
                 <p class="tier-desc">
-                    Fokus pada segmen liga utama dengan metrik evaluasi per kategori,
-                    performa tempo, dan pemantauan berkala bagi anggota berlangganan.
+                    Fokus pada segmen liga utama dengan ringkasan metrik per kategori,
+                    pantauan performa tempo, serta alur aktivasi akses anggota.
                 </p>
                 <ul class="tier-list">
-                    <li><b>Win Rate & ROI (MAJOR):</b> {major_stats['win_rate']:.2f}% ({major_stats['wins']}W–{major_stats['losses']}L) • ROI {major_stats['roi']:.2f}%</li>
-                    <li><b>Sampel Settled:</b> {major_stats['settled']} pertandingan</li>
-                    <li><b>Catatan Risiko:</b> Tetap tunduk pada variansi &amp; ukuran sampel</li>
+                    <li><b>Performa Historis (MAJOR):</b> {major_stats['win_rate']:.2f}% WR ({major_stats['wins']}W–{major_stats['losses']}L) • ROI {major_stats['roi']:.2f}%</li>
+                    <li><b>Sampel Settled &amp; Pending:</b> {major_stats['settled']} settled • {major_stats['pending']} pending</li>
+                    <li><b>Fitur Anggota:</b> Ringkasan segmen MAJOR, rincian tempo &amp; menit entry, serta pembaruan berkala</li>
+                    <li><b>Alur Langganan:</b> Hubungi admin via kontak resmi, konfirmasi periode akses, lalu aktivasi tier MAJOR</li>
                 </ul>
+                <a class="tier-cta-btn tier-cta-pro" href="{contact_url}" target="_blank" rel="noopener noreferrer">Ajukan Akses Berlangganan MAJOR →</a>
+                <div class="tier-subnote">Evaluasi berbasis data historis &amp; ukuran sampel; bukan jaminan hasil mutlak.</div>
             </div>
             """,
             unsafe_allow_html=True,
