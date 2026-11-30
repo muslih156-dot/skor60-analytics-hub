@@ -1,0 +1,375 @@
+o
+    Þðk:  ã                   @   sš   d dl mZmZmZ d dlZd dlm Z d dl	Z
+d dl
+mZ d dl
+mZ e
+jddd dd	 e
+jd
+d
+d d
+edefdd„Zddd„ZedkrKeƒ  dS dS )é    )ÚAnyÚDictÚListN)Úload_public_dataset)Úsummarize_segmentz!Late-Goal 60' (0-0) Analytics Hubu   ðŸ“ŠÚwideÚ	collapsed)Z
+page_titleZ	page_iconÚlayoutZinitial_sidebar_statea  
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    html, body, [data-testid="stAppViewContainer"] {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #0B1120;
+        color: #E2E8F0;
+    }
+
+    [data-testid="stHeader"] {
+        background: rgba(11, 17, 32, 0.85);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    [data-testid="stMainBlockContainer"] {
+        max-width: 1280px;
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
+    }
+
+    .tabular-num {
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .topbar-shell {
+        background: linear-gradient(180deg, #111827 0%, #0D1424 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 16px;
+        padding: 24px 28px;
+        margin-bottom: 20px;
+    }
+
+    .eyebrow-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #34D399;
+        background: rgba(16, 185, 129, 0.10);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+
+    .hero-title {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #F8FAFC;
+        line-height: 1.2;
+        margin: 0 0 8px 0;
+    }
+
+    .hero-subtitle {
+        font-size: 14.5px;
+        color: #94A3B8;
+        line-height: 1.6;
+        margin: 0;
+        max-width: 820px;
+    }
+
+    .meta-strip {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: 12.5px;
+        color: #CBD5E1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card {
+        background: #111827;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 14px;
+        padding: 18px 20px;
+        height: 100%;
+    }
+
+    .kpi-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #94A3B8;
+        margin-bottom: 8px;
+    }
+
+    .kpi-val {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #F8FAFC;
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+        font-size: 12px;
+        color: #94A3B8;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tier-card {
+        background: #111827;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 16px;
+        padding: 22px 24px;
+        height: 100%;
+    }
+
+    .tier-card-pro {
+        background: linear-gradient(180deg, #131E33 0%, #111827 100%);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        border-radius: 16px;
+        padding: 22px 24px;
+        height: 100%;
+    }
+
+    .tier-badge-free {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #93C5FD;
+        background: rgba(59, 130, 246, 0.14);
+        border: 1px solid rgba(59, 130, 246, 0.30);
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+
+    .tier-badge-pro {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #34D399;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+
+    .tier-title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #F8FAFC;
+        margin: 0 0 6px 0;
+    }
+
+    .tier-desc {
+        font-size: 13px;
+        color: #94A3B8;
+        margin: 0 0 14px 0;
+        line-height: 1.5;
+    }
+
+    .tier-list {
+        margin: 0 0 16px 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: #CBD5E1;
+        line-height: 1.7;
+    }
+
+    .disclaimer-box {
+        background: rgba(17, 24, 39, 0.75);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-left: 3px solid #F59E0B;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 12.5px;
+        color: #94A3B8;
+        line-height: 1.6;
+        margin-top: 24px;
+    }
+    </style>
+    T©Zunsafe_allow_htmlÚamountÚreturnc                 C   s0   | dk rdnd}|› dt t| ƒƒd› dd¡S ) Nr   ú-Ú ZRpú,Ú.)ÚabsÚintÚ replace)r
+   Úsign© r   úskor60-public-analytics/app.pyÚ fmt_idrÒ   s    r   c            &      C   s   t ƒ \} }t|  d¡pdƒ}t|  d¡pdƒ}t|  d¡pdƒ}t|  d ¡p'dƒ}t|  d	¡p0d
+ƒ}t|||d
+} dd
+„ |D ƒ}dd
+„ |D ƒ}	t|||d
+}
+t|	||d
+}
+tj d|d›d|› d|d›d|› dt|ƒ› d
+dd t 	d¡\}}
+}}| d rdn
+d| d › d|› d}| d  d!kr’d"nd#}|& tj d$| d% d&›d'| d( d&›d)| d* › d+| d, › d-	dd W d   ƒ n1 s¿w   Y  |
+' tj d.|› d/t| d  ƒ› d0| d1 d&›d2t| d3 ƒ› d4	dd W d   ƒ n1 sðw   Y  | tj d5| d › d6| d7 › d8|› d4 dd W d   ƒ n	1 sw   Y  | tj d9t| d: ƒ› d;dd W d   ƒ n	1 s:w   Y  t 
+d<¡ t 	d=¡\}}|+ tj d>|
+d% d&›d)|
+d* › d+|
+d, › d?|
+d1 d&›d@|
+d › dA
+dd W d   ƒ n	1 s|w   Y  |+ tj dB|
+d% d&›d)|
+d* › d+|
+d, › d?|
+d1 d&›d@|
+d › dC
+dd W d   ƒ n	1 s²w   Y  t 
+d<¡ t  dD¡ dEd
+„ |D ƒ}|rEg }d!}g }t
+|dFdGD ],\}}|t| dH¡päd!ƒ7 }| |¡ | dI|› dJ| dKd<¡› dL| dMd<¡› ¡ q×t
+ ¡ }| t
+j||dNdOtd"dPdQtdRd"dSdT¡ |jdUdVdVdWtdXdXdYdXdZtd[d\dd]td^d_d`tdad_dbdc tj|ddd t 	g de¢¡\}}}| t dfg dg¢¡}W d   ƒ n	1 sew   Y  | t dhg di¢¡}W d   ƒ n	1 s€w   Y  | tjdjdkdl ¡  ¡ } W d   ƒ n	1 sžw   Y  g }!|D ]¾}t| dmdn¡ƒ ¡ }"| dn¡rÀ|"dnkrÀq§| do¡rÍ|"dokrÍq§t| dpdq¡ƒ ¡ }#|drkrã|#|krãq§| dKd<¡› dL| dMd<¡› dJ| dsd<¡›  ¡ }$| r| |$vrq§|"doko
+|drk}%|! | dtd
+¡| dud
+¡| dvd
+¡› dw|"|%r(dxn| dKd<¡› dL| dMd<¡› |%r;dyn| dsd
+¡|%rEd
+n| dzd
+¡| d{d|¡| d}d
+¡|#tt| dH¡p^d!ƒƒd~œ
+¡ q§|!rutjt |!¡ddd nt d€¡ tj ddd d S )‚NÚdefault_stake_idriPÃ  Úmin_reliable_sampleé   Ú vig_pctg      @Úcutoff_hour_wibé   Úupdated_at_wibr
+   )Z
+default_stakeÚ
+min_samplec                  S   ó(   g | ]}t | d d¡ƒ ¡ dkr|‘qS )Útierr   ÚMINOR©ÚstrÚgetÚupper©Ú.0Úmr   r   r   Ú
+<listcomp>à   ó   ( zmain.<locals>.<listcomp>c                  S   r    )r!   r   ÚMAJORr#   r'   r   r   r   r*   á   r+   uu   
+        <div class="topbar-shell">
+            <div class="eyebrow-tag">60'â€“66' (0-0) Late-Goal Research â€¢ WIB (Ú02duY  :00 Cut-Off)</div>
+            <h1 class="hero-title">Evaluasi Statistik Gol Babak Akhir Saat Skor 0-0 di Menit 60'â€“66'</h1>
+            <p class="hero-subtitle">
+                Portal analitik kuantitatif untuk menelaah peluang terjadinya gol lanjutan (<i>Over 0.5 Goal</i> sisa waktu)
+                ketika laga masih imbang 0-0 pada menit 60'â€“66', dengan akses terbuka untuk kategori <b>MINOR (Free)</b>
+                dan akses penuh segmen liga utama pada kategori <b>MAJOR (Berlangganan)</b>.
+            </p>
+            <div class="meta-strip">
+                <span>Pembaruan Data: <b>z?</b></span>
+                <span>Penyesuaian Margin (Vig): <b>z.1fz>%</b></span>
+                <span>Ambang Sampel Reliabel: <b>z9 Settled</b></span>
+                <span>Acuan Unit: <b>z6</b></span>
+            </div>
+        </div>
+        Tr
+   é   Zsample_reliablezSampel ReliabelzLow Sample (Z settledú/ú)Z
+net_profitr   z #34D399z #F87171zŠ
+            <div class="kpi-card">
+                <div class="kpi-label">Historical Win Rate</div>
+                <div class="kpi-val">Zwin_ratez.2fz=%</div>
+                <div class="kpi-sub">Break-Even Ref: Z
+break_even_wrz% (Zwinsu   Wâ€“Zlossesz(L)</div>
+            </div>
+            z”
+            <div class="kpi-card">
+                <div class="kpi-label">Net Return & ROI</div>
+                <div class="kpi-val" style="color:z;">z1</div>
+                <div class="kpi-sub">ROI: Úroiu   % â€¢ Modal Settled: Z
+total_stakez&</div>
+            </div>
+            zŠ
+            <div class="kpi-card">
+                <div class="kpi-label">Settled Sample Size</div>
+                <div class="kpi-val">zB Match</div>
+                <div class="kpi-sub">Total Tercatat: Útotalu
+    â€¢ Status: zš
+            <div class="kpi-card">
+                <div class="kpi-label">Max Drawdown</div>
+                <div class="kpi-val" style="color:#FBBF24;">Zmax_drawdownzu</div>
+                <div class="kpi-sub">Penurunan puncak ke lembah historis</div>
+            </div>
+            r   é   u  
+            <div class="tier-card">
+                <span class="tier-badge-free">MINOR â€¢ FREE ACCESS</span>
+                <h2 class="tier-title">Akses Terbuka â€” Kategori MINOR</h2>
+                <p class="tier-desc">
+                    Dirancang agar pengunjung dapat memverifikasi konsistensi pencatatan waktu WIB,
+                    status hasil, dan alur evaluasi sistem secara gratis.
+                </p>
+                <ul class="tier-list">
+                    <li><b>Win Rate & ROI (MINOR):</b> u
+   L) â€¢ ROI z6%</li>
+                    <li><b>Sampel Settled:</b> z® pertandingan</li>
+                    <li><b>Akses Tabel:</b> Data pertandingan kategori MINOR terbuka tanpa biaya</li>
+                </ul>
+            </div>
+            u  
+            <div class="tier-card-pro">
+                <span class="tier-badge-pro">MAJOR â€¢ BERLANGGANAN</span>
+                <h2 class="tier-title">Akses Anggota â€” Kategori MAJOR</h2>
+                <p class="tier-desc">
+                    Fokus pada segmen liga utama dengan metrik evaluasi per kategori,
+                    performa tempo, dan pemantauan berkala bagi anggota berlangganan.
+                </p>
+                <ul class="tier-list">
+                    <li><b>Win Rate & ROI (MAJOR):</b> z« pertandingan</li>
+                    <li><b>Catatan Risiko:</b> Tetap tunduk pada variansi &amp; ukuran sampel</li>
+                </ul>
+            </div>
+            z*### Ringkasan Kurva Performa & Filter Datac                  S   s(   g | ]}t | d d¡ƒ ¡ dv r|‘qS )Úresultr   )ÚWINÚLOSEr#   r'   r   r   r   r*   W  r+   é   )ÚstartÚ
+profit_idrú#ú Ú	home_teamz vs Ú	away_teamz
+lines+markerszCumulative Net (IDR)g      @)ÚcolorÚwidthé   )Úsizer>   )ÚxÚyÚmodeÚnameÚlineÚmarkerZ
+plotly_darkz #111827i"  é   é   )ÚlÚrÚtÚbzInter, sans-serifz #CBD5E1)Úfamilyr>   rA   Fz #94A3B8)Zshowgridr>   zrgba(148,163,184,0.12))Z	gridcolorr>   )ÚtemplateZ
+paper_bgcolorZplot_bgcolorÚheightÚmarginÚfontÚxaxisÚyaxis)Úuse_container_width)ç333333ó?rV   gš™™™™™ù?ÚKategori)zMINOR (Free)zMAJOR (Berlangganan)ÚSemuazStatus Hasil)rX   r5   r6   Ú PENDINGÚVOIDzCari Tim / LigazKetik nama tim atau liga...)Ú
+placeholderr!   r"   r,   r4   rY   rX   ÚleagueÚ
+trading_dayÚentry_time_wibÚminute_entryú'zTerkunci (Member MAJOR)z
+MAJOR TierÚtempoÚ
+score_entryz0-0Ú
+final_score)
+z
+Trading Dayz	Jam (WIB)ÚMinrW   ÚMatchZLigaZTempoZEntryÚFinalZStatusZNet)rU   Z
+hide_indexz?Tidak ada data pertandingan yang sesuai dengan filter saat ini.a‚  
+        <div class="disclaimer-box">
+            <b>Catatan Metodologi &amp; Risiko:</b> Seluruh data, grafik, dan perhitungan metrik pada situs ini bersifat
+            analitik statistik dan riset olahraga. Kinerja masa lalu serta ukuran sampel terbatas tidak menjamin hasil
+            di masa depan dan bukan merupakan ajakan taruhan atau nasihat finansial.
+        </div>
+        )r   r   r%   Úfloatr$   r   ÚstÚmarkdownr   Ú columnsÚwriteÚ	enumerateÚappendÚgoÚFigureZ	add_traceZ ScatterÚdictZ
+update_layoutZplotly_chartZ	selectboxZ
+text_inputÚstripÚlowerr&   Ú
+startswithÚ	dataframeÚpdÚ	DataFrameÚinfo)&ÚmetaÚ matchesZstaker   r   Z	cutoff_hrZ
+updated_wibZ overallZ
+minor_matchesZ
+major_matchesZ
+minor_statsZ
+major_statsÚk1Úk2Úk3Úk4Z
+sample_tagZprofit_colorZt_leftZ t_rightZsettled_sortedÚcumÚ runningÚlabelsÚidxr)   ÚfigÚf1Úf2Úf3Z
+tier_choiceZ
+result_choiceZsearch_qZrows_outZtier_valÚ res_valZ	match_strZis_locked_majorr   r   r   Úmain×   sx  
+þ
+ö
+õô
+óî"ýüüü øÿ
+ý
+ýü
+ü øÿ
+ýüü øÿ
+
+ý øÿ
+	÷	÷	÷	÷
+öðÿ	÷	÷	÷	÷
+öðÿ
+
+
+0
+
+úÿ
+
+
+ø
+ÿÿÿ0
+
+&
+
+õÿ
+ 
+ør‡   Ú__main__)r   N)Útypingr   r   r   Úpandasru   Zplotly.graph_objectsZ
+graph_objectsrn   Z	streamlitrh   Z
+data_publicr   Ú metricsr   Zset_page_configri   r   r$   r   r‡   Ú__name__r   r   r   r   Ú<module>   s2    ü  > Á C
+ \
+ÿ
