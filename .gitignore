@@ -1,0 +1,30 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# Local Secrets & Environment Files
+.env
+.env.*
+!.env.example
+
+# Internal / Private Lab Data & State
+data/trading.db
+data/trading.db-wal
+data/trading.db-shm
+data/summary_state.json
+data/scan_meta.json
+*.sqlite
+*.sqlite3
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
