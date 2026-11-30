@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "updated_at_wib": "2026-11-30 10:43:00 WIB",
+    "cutoff_hour_wib": 12,
+    "vig_pct": 6.0,
+    "min_reliable_sample": 30,
+    "default_stake_idr": 50000,
+    "reference_odds": 1.8
+  },
+  "matches": [
+    {
+      "match_id": "PUB-1001",
+      "home_team": "FC Copenhagen",
+      "away_team": "FC Midtjylland",
+      "league": "Danish Superliga",
+      "tier": "MINOR",
+      "tempo": "AKTIF",
+      "minute_entry": 62,
+      "entry_time_wib": "02.43",
+      "score_entry": "0-0",
+      "final_score": "1-0",
+      "result": "WIN",
+      "odds": 1.82,
+      "profit_idr": 41000,
+      "trading_day": "2026-11-29"
+    },
+    {
+      "match_id": "PUB-1002",
+      "home_team": "Mallorca",
+      "away_team": "Castellon",
+      "league": "Spanish La Liga 2",
+      "tier": "MINOR",
+      "tempo": "PASIF",
+      "minute_entry": 64,
+      "entry_time_wib": "03.12",
+      "score_entry": "0-0",
+      "final_score": "0-0",
+      "result": "LOSE",
+      "odds": 1.8,
+      "profit_idr": -50000,
+      "trading_day": "2026-11-29"
+    },
+    {
+      "match_id": "PUB-1003",
+      "home_team": "Valencia",
+      "away_team": "Osasuna",
+      "league": "Spanish La Liga",
+      "tier": "MAJOR",
+      "tempo": "AKTIF",
+      "minute_entry": 61,
+      "entry_time_wib": "04.05",
+      "score_entry": "0-0",
+      "final_score": "1-1",
+      "result": "WIN",
+      "odds": 1.78,
+      "profit_idr": 39000,
+      "trading_day": "2026-11-29"
+    },
+    {
+      "match_id": "PUB-1004",
+      "home_team": "Sassuolo",
+      "away_team": "Napoli",
+      "league": "Italian Serie A",
+      "tier": "MAJOR",
+      "tempo": "NORMAL",
+      "minute_entry": 65,
+      "entry_time_wib": "02.18",
+      "score_entry": "0-0",
+      "final_score": "0-1",
+      "result": "WIN",
+      "odds": 1.75,
+      "profit_idr": 37500,
+      "trading_day": "2026-11-28"
+    },
+    {
+      "match_id": "PUB-1005",
+      "home_team": "Antwerp",
+      "away_team": "Anderlecht",
+      "league": "Belgian Pro League",
+      "tier": "MINOR",
+      "tempo": "NORMAL",
+      "minute_entry": 63,
+      "entry_time_wib": "01.55",
+      "score_entry": "0-0",
+      "final_score": "0-0",
+      "result": "PENDING",
+      "odds": 1.8,
+      "profit_idr": 0,
+      "trading_day": "2026-11-30"
+    }
+  ]
+}
