@@ -1,0 +1,57 @@
+name: Weekly YouTube Shorts Auto-Upload (Senin 12:00 WIB)
+
+on:
+  schedule:
+    # Jalan setiap hari SENIN pukul 12:15 WIB (05:15 UTC), setelah cut-off Senin 12:00 WIB
+    - cron: "15 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  build_and_upload_weekly_short:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & Python Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install --upgrade pip
+          pip install pillow requests google-api-python-client google-auth google-auth-oauthlib
+
+      - name: Generate Weekly Short Video & Summary JPG
+        env:
+          REPORT_MODE: "weekly"
+          SKOR60_SOURCE_REPO: "muslih156-dot/skor60"
+          SKOR60_SOURCE_BRANCH: "main"
+          PUBLIC_WEB_URL: "https://skor60-analytics-app-rf4y3fonqfabdffpnld7cj.streamlit.app"
+        run: |
+          python generate_short.py
+
+      - name: Upload Weekly Video to YouTube Shorts & Telegram IG Pack
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: "public"
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python upload_youtube.py
+
+      - name: Save Generated Weekly Video & JPG as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-youtube-short
+          path: |
+            output/daily_short.mp4
+            output/daily_summary.jpg
+            output/video_meta.json
+          retention-days: 14
